@@ -2070,5 +2070,20 @@ const anleggData = [
     "Planlagt": false,
     "Kommentar": "Buss stop",
     "Bilde": ""
+  },
+  {
+    "Navn": "Lekeplass ved Aurland barnehage",
+    "Anleggsklasse": "Lekeanlegg",
+    "Anleggskategori": "Lekeanlegg i tilknyttning barnehage",
+    "Anleggstype": NaN,
+    "Byggeår": null,
+    "Siste ombyggingsår": null,
+    "Lengdegrad": 7.19724544771466,
+    "Breddegrad": 60.9029354924138,
+    "Eier": NaN,
+    "Drifter": NaN,
+    "Planlagt": false,
+    "Kommentar": "",
+    "Bilde": ""
   }
 ];
