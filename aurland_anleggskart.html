@@ -95,6 +95,14 @@
       <label for="v_friluft">Friluftsanlegg</label>
     </div>
     <div class="klasse-row">
+      <input type="checkbox" id="v_sykkel" checked onchange="applyFilters()">
+      <label for="v_sykkel">Sykkelparkeringsplassar</label>
+    </div>
+    <div class="klasse-row">
+      <input type="checkbox" id="v_anna" checked onchange="applyFilters()">
+      <label for="v_anna">Anna</label>
+    </div>
+    <div class="klasse-row">
       <input type="checkbox" id="v_planlagt" checked onchange="applyFilters()">
       <label for="v_planlagt">Planlagt</label>
     </div>
@@ -143,6 +151,18 @@
       <label>m</label>
     </div>
     <div class="radius-row">
+      <input type="checkbox" id="r_sykkel" onchange="oppdaterRadius()">
+      <span>Sykkelparkeringsplassar</span>
+      <input type="number" id="m_sykkel" value="300" min="50" max="5000" step="50" onchange="oppdaterRadius()">
+      <label>m</label>
+    </div>
+    <div class="radius-row">
+      <input type="checkbox" id="r_anna" onchange="oppdaterRadius()">
+      <span>Anna</span>
+      <input type="number" id="m_anna" value="500" min="50" max="5000" step="50" onchange="oppdaterRadius()">
+      <label>m</label>
+    </div>
+    <div class="radius-row">
       <input type="checkbox" id="r_planlagt" onchange="oppdaterRadius()">
       <span>Planlagt</span>
       <input type="number" id="m_planlagt" value="500" min="50" max="5000" step="50" onchange="oppdaterRadius()">
@@ -168,15 +188,19 @@ let currentData = anleggData;
 let alderAktiv = false;
 
 function klasseNokkel(klasse) {
-  if (!klasse) return "planlagt";
-  const k = klasse.toLowerCase();
+  if (!klasse) return "anna";
+  const k = klasse.toLowerCase().trim();
+  if (k.includes("sykkel")) return "sykkel";
+  if (k === "anna" || k === "annet" || k === "andre") return "anna";
   if (k.includes("benk ferdsel") || k.includes("benk_ferdsel")) return "benk_ferdsel";
   if (k.includes("benk") || k.includes("kvile") || k === "benk") return "benk";
   if (k.includes("leik") || k.includes("lek")) return "leik";
   if (k.includes("nærmiljø")) return "naermiljo";
   if (k.includes("ordinær") || k.includes("ordinaer")) return "ordinaert";
   if (k.includes("friluft")) return "friluft";
-  return "planlagt";
+  // Ukjende klassar (t.d. "Utendørsanlegg") vert viste som Anna.
+  // Planlagde anlegg vert fanga opp av Planlagt-kolonna, ikkje her.
+  return "anna";
 }
 
 function typeColor(nokkel) {
@@ -186,6 +210,8 @@ function typeColor(nokkel) {
   if (nokkel === "naermiljo")    return "#2F8F5A";
   if (nokkel === "ordinaert")    return "#7B3FA0";
   if (nokkel === "friluft")      return "#C47B1A";
+  if (nokkel === "sykkel")       return "#0097A7";
+  if (nokkel === "anna")         return "#546E7A";
   return "#C0392B";
 }
 
@@ -240,7 +266,7 @@ L.control.layers(
 const markers = [];
 const radiusLag = [];
 
-const ALLE_NOKKLAR = ["v_benk","v_benk_ferdsel","v_leik","v_naermiljo","v_ordinaert","v_friluft","v_planlagt"];
+const ALLE_NOKKLAR = ["v_benk","v_benk_ferdsel","v_leik","v_naermiljo","v_ordinaert","v_friluft","v_sykkel","v_anna","v_planlagt"];
 
 function settAlleVis(verdi) {
   ALLE_NOKKLAR.forEach(id => document.getElementById(id).checked = verdi);
@@ -314,6 +340,8 @@ function oppdaterRadius() {
     naermiljo: { aktiv: document.getElementById('r_naermiljo').checked, meter: parseInt(document.getElementById('m_naermiljo').value) || 500 },
     ordinaert: { aktiv: document.getElementById('r_ordinaert').checked, meter: parseInt(document.getElementById('m_ordinaert').value) || 1000 },
     friluft:   { aktiv: document.getElementById('r_friluft').checked,   meter: parseInt(document.getElementById('m_friluft').value) || 2000 },
+    sykkel:    { aktiv: document.getElementById('r_sykkel').checked,    meter: parseInt(document.getElementById('m_sykkel').value) || 300 },
+    anna:      { aktiv: document.getElementById('r_anna').checked,      meter: parseInt(document.getElementById('m_anna').value) || 500 },
     planlagt:  { aktiv: document.getElementById('r_planlagt').checked,  meter: parseInt(document.getElementById('m_planlagt').value) || 500 },
   };
 
@@ -347,6 +375,8 @@ function oppdaterLegend() {
       <span><span class="dot" style="background:#2F8F5A"></span>Nærmiljøanlegg</span>
       <span><span class="dot" style="background:#7B3FA0"></span>Ordinært anlegg</span>
       <span><span class="dot" style="background:#C47B1A"></span>Friluftsanlegg</span>
+      <span><span class="dot" style="background:#0097A7"></span>Sykkelparkeringsplassar</span>
+      <span><span class="dot" style="background:#546E7A"></span>Anna</span>
       <span><span class="dot" style="background:#C0392B"></span>Planlagt</span>`;
   }
 }
